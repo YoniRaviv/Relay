@@ -101,3 +101,18 @@ test('selectToFailBlocked: fails steps whose predecessor failed or is missing', 
     [['n', 'chain: step 1 failed'], ['o', 'chain: predecessor missing']],
   );
 });
+
+// US clocks jump 02:00 → 03:00 on Sunday 2026-03-08, so 02:30 does not exist that day.
+test('nextOccurrence: wall-clock time is kept on the day after a DST gap', () => {
+  const tz = process.env.TZ;
+  process.env.TZ = 'America/New_York';
+  try {
+    const mar = (day: number, h: number, m = 0) => new Date(2026, 2, day, h, m).getTime();
+    assert.equal(nextOccurrence('daily@02:30', mar(8, 4)), mar(9, 2, 30));
+    assert.equal(nextOccurrence('weekly@1,02:30', mar(8, 4)), mar(9, 2, 30));
+    assert.equal(nextOccurrence('weekly@0,02:30', mar(8, 4)), mar(15, 2, 30));
+  } finally {
+    if (tz === undefined) delete process.env.TZ;
+    else process.env.TZ = tz;
+  }
+});
