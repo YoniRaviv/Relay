@@ -35,7 +35,10 @@ export function nextOccurrence(spec: string, after: number): number | null {
     if (h > 23 || m > 59) return null;
     const d = new Date(after);
     d.setHours(h, m, 0, 0);
-    if (d.getTime() <= after) d.setDate(d.getDate() + 1);
+    if (d.getTime() <= after) {
+      d.setDate(d.getDate() + 1);
+      d.setHours(h, m, 0, 0); // a DST gap may have shifted today's h:m
+    }
     return d.getTime();
   }
   const weekly = WEEKLY_RE.exec(spec);
@@ -43,9 +46,12 @@ export function nextOccurrence(spec: string, after: number): number | null {
     const dow = Number(weekly[1]), h = Number(weekly[2]), m = Number(weekly[3]);
     if (h > 23 || m > 59) return null;
     const d = new Date(after);
-    d.setHours(h, m, 0, 0);
     d.setDate(d.getDate() + ((dow - d.getDay() + 7) % 7));
-    if (d.getTime() <= after) d.setDate(d.getDate() + 7);
+    d.setHours(h, m, 0, 0);
+    if (d.getTime() <= after) {
+      d.setDate(d.getDate() + 7);
+      d.setHours(h, m, 0, 0); // a DST gap may have shifted this week's h:m
+    }
     return d.getTime();
   }
   return null;
